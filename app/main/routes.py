@@ -1,3 +1,5 @@
+"""Main application routes."""
+
 from datetime import datetime, timezone
 from flask import render_template, flash, redirect, url_for, request, g, \
     current_app
@@ -104,7 +106,7 @@ def edit_profile():
         db.session.commit()
         flash(_('Your changes have been saved.'))
         return redirect(url_for('main.edit_profile'))
-    elif request.method == 'GET':
+    if request.method == 'GET':
         form.username.data = current_user.username
         form.about_me.data = current_user.about_me
     return render_template('edit_profile.html', title=_('Edit Profile'),
@@ -128,8 +130,7 @@ def follow(username):
         db.session.commit()
         flash(_('You are following %(username)s!', username=username))
         return redirect(url_for('main.user', username=username))
-    else:
-        return redirect(url_for('main.index'))
+    return redirect(url_for('main.index'))
 
 
 @bp.route('/unfollow/<username>', methods=['POST'])
@@ -149,8 +150,7 @@ def unfollow(username):
         db.session.commit()
         flash(_('You are not following %(username)s.', username=username))
         return redirect(url_for('main.user', username=username))
-    else:
-        return redirect(url_for('main.index'))
+    return redirect(url_for('main.index'))
 
 
 @bp.route('/translate', methods=['POST'])
@@ -205,14 +205,14 @@ def messages():
     page = request.args.get('page', 1, type=int)
     query = current_user.messages_received.select().order_by(
         Message.timestamp.desc())
-    messages = db.paginate(query, page=page,
-                           per_page=current_app.config['POSTS_PER_PAGE'],
-                           error_out=False)
-    next_url = url_for('main.messages', page=messages.next_num) \
-        if messages.has_next else None
-    prev_url = url_for('main.messages', page=messages.prev_num) \
-        if messages.has_prev else None
-    return render_template('messages.html', messages=messages.items,
+    message_items = db.paginate(query, page=page,
+                                per_page=current_app.config['POSTS_PER_PAGE'],
+                                error_out=False)
+    next_url = url_for('main.messages', page=message_items.next_num) \
+        if message_items.has_next else None
+    prev_url = url_for('main.messages', page=message_items.prev_num) \
+        if message_items.has_prev else None
+    return render_template('messages.html', messages=message_items.items,
                            next_url=next_url, prev_url=prev_url)
 
 
@@ -233,9 +233,9 @@ def notifications():
     since = request.args.get('since', 0.0, type=float)
     query = current_user.notifications.select().where(
         Notification.timestamp > since).order_by(Notification.timestamp.asc())
-    notifications = db.session.scalars(query)
+    notification_items = db.session.scalars(query)
     return [{
         'name': n.name,
         'data': n.get_data(),
         'timestamp': n.timestamp
-    } for n in notifications]
+    } for n in notification_items]

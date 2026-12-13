@@ -10,6 +10,7 @@ from flask import current_app, url_for
 from flask_login import UserMixin
 from werkzeug.security import generate_password_hash, check_password_hash
 import jwt
+from jwt.exceptions import InvalidTokenError
 import redis
 import rq
 from app import db, login
@@ -23,8 +24,8 @@ class SearchableMixin:
         if total == 0:
             return [], 0
         when = []
-        for i in range(len(ids)):
-            when.append((ids[i], i))
+        for i, item_id in enumerate(ids):
+            when.append((item_id, i))
         query = sa.select(cls).where(cls.id.in_(ids)).order_by(
             db.case(*when, value=cls.id))
         return db.session.scalars(query), total
@@ -188,7 +189,7 @@ class User(PaginatedAPIMixin, UserMixin, db.Model):
         try:
             id = jwt.decode(token, current_app.config['SECRET_KEY'],
                             algorithms=['HS256'])['reset_password']
-        except Exception:
+        except InvalidTokenError:
             return
         return db.session.get(User, id)
 
@@ -215,12 +216,12 @@ class User(PaginatedAPIMixin, UserMixin, db.Model):
         return task
 
     def get_tasks_in_progress(self):
-        query = self.tasks.select().where(Task.complete == False)
+        query = self.tasks.select().where(Task.complete.is_(False))
         return db.session.scalars(query)
 
     def get_task_in_progress(self, name):
         query = self.tasks.select().where(Task.name == name,
-                                          Task.complete == False)
+                                          Task.complete.is_(False))
         return db.session.scalar(query)
 
     def posts_count(self):

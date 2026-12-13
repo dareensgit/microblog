@@ -1,0 +1,13 @@
+{
+    "python-envs.defaultEnvManager": "ms-python.python:venv",
+    "sonarlint.connectedMode.project": {
+        "connectionId": "Host",
+        "projectKey": "microblog"
+    }
+    
+    "sonarlint.rules": {
+  "python:S1192": { "level": "off" },
+  "python:S3776": { "level": "on" },
+  "python:S1481": { "level": "on" }
+}
+}

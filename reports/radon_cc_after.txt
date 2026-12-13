@@ -1,0 +1,10 @@
+app/models.py
+    M 41:4 SearchableMixin.after_commit - B (7)
+app/auth/routes.py
+    F 15:0 login - B (7)
+app/api/users.py
+    F 66:0 update_user - B (8)
+    F 46:0 create_user - B (6)
+
+4 blocks (classes, functions, methods) analyzed.
+Average complexity: B (7.0)
